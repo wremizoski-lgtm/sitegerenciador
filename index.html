@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerenciador de vendas</title><link rel="stylesheet" href="estilo.css"></head>
+<body>
+<header><h1 id="titulo">Gerenciador de vendas</h1></header>
+<main>
+<form id="login" class="card" hidden>
+  <label>E-mail<input name="email" type="email" required autocomplete="username"></label>
+  <label>Senha<input name="senha" type="password" required autocomplete="current-password"></label>
+  <button>Entrar</button>
+</form>
+<p id="aviso" role="status"></p>
+<div id="painel" hidden>
+  <nav><button data-aba="estoque">Estoque</button><button class="sec" data-aba="publicacoes">Publicações</button><button class="sec" data-aba="promocoes">Promoções</button><button class="sec" data-aba="vendas">Vendas</button>
+  <button class="sec" data-aba="relatorio">Relatórios</button><button class="sec" data-aba="clientes">Clientes</button><button class="sec" data-aba="avaliacoes">Avaliações</button><button class="sec" data-aba="loja">Minha loja</button>
+  <button class="sec" id="sair">Sair</button></nav>
+
+  <section id="estoque">
+    <h2 id="tituloForm">Cadastrar produto</h2>
+    <form id="fProduto" class="card">
+      <input type="hidden" name="id">
+      <label>Nome<input name="nome" required></label>
+      <label>Descrição curta (aparece no cartão da vitrine, até 200 caracteres)<textarea name="descricao" maxlength="200"></textarea></label>
+      <label>Descrição completa (aparece ao abrir o produto, até 2000 caracteres)<textarea name="descricao_completa" rows="6" maxlength="2000"></textarea></label>
+      <label>Valor (R$)<input name="valor" type="number" min="0" step="0.01" required></label>
+      <label>Quantidade<input name="quantidade" type="number" min="0" step="1" required></label>
+      <label>Foto de capa (opcional)<input name="foto" type="file" accept="image/*"></label>
+      <fieldset>
+        <legend>Fotos extras da galeria (até 4 no total)</legend>
+        <div id="galeriaAtual"></div>
+        <input name="galeria" type="file" accept="image/*" multiple>
+      </fieldset>
+      <button>Salvar</button> <button type="reset" class="sec">Limpar</button>
+    </form>
+    <h2>Consultar produtos</h2>
+    <input id="busca" type="search" placeholder="Buscar pelo nome" aria-label="Buscar produto">
+    <div id="lista"></div>
+  </section>
+
+  <section id="publicacoes" hidden>
+    <h2>Nova publicação</h2>
+    <form id="fPublicacao" class="card">
+      <label>Onde publicar
+        <select name="tipo">
+          <option value="feed">Feed (fica na aba Feed do site)</option>
+          <option value="story">Story (aparece no topo do site por 24 horas)</option>
+        </select></label>
+      <label id="rotuloNoFeed" hidden><input type="checkbox" name="no_feed" style="width:auto;margin-right:8px">Também deixar no feed depois das 24 horas</label>
+      <label>Produto relacionado (opcional)
+        <select name="produto_id" id="selProduto"><option value="">Nenhum</option></select></label>
+      <label>Foto<input name="foto" type="file" accept="image/*"></label>
+      <label>Link do vídeo (YouTube ou Instagram)<input name="video" type="url" placeholder="https://www.instagram.com/reel/..."></label>
+      <label>Legenda (até 500 caracteres)<textarea name="legenda" maxlength="500"></textarea></label>
+      <p><small>Envie uma foto, um link de vídeo, ou os dois. Para trocar a foto depois, apague a publicação e publique de novo.</small></p>
+      <button>Publicar</button>
+    </form>
+    <h2>Publicações</h2>
+    <div id="listaPublicacoes"></div>
+  </section>
+
+  <section id="promocoes" hidden>
+    <h2>Nova promoção</h2>
+    <form id="fPromocao" class="card">
+      <label>Produto
+        <select name="produto_id" id="selPromo" required><option value="">Escolha o produto</option></select></label>
+      <p><small id="precoAtualPromo">O preço normal do produto é usado como "de".</small></p>
+      <label>Valor na promoção (R$)<input name="valor" type="number" min="0.01" step="0.01" required></label>
+      <label>Começa em (deixe vazio para começar agora)<input name="inicio" type="datetime-local"></label>
+      <label>Termina em<input name="fim" type="datetime-local" required></label>
+      <p><small>Durante o período, a vitrine mostra "de R$ X por R$ Y" com o selo de desconto, a promoção aparece nos stories e o pedido já sai com o valor promocional. Ao terminar, volta sozinha ao preço normal. O horário é o do seu aparelho.</small></p>
+      <button>Criar promoção</button>
+    </form>
+    <h2>Promoções</h2>
+    <div id="listaPromocoes"></div>
+  </section>
+
+  <section id="vendas" hidden>
+    <h2>Pedidos e vendas</h2><p>Confirme depois de receber o pagamento: o estoque é baixado na hora.</p><div id="pedidos"></div>
+  </section>
+
+  <section id="relatorio" hidden>
+    <h2>Relatório de vendas</h2>
+    <div class="linha"><label>De<input id="de" type="date"></label><label>Até<input id="ate" type="date"></label></div>
+    <div class="card" id="resumo"></div>
+    <h2>Alterações de produtos (últimas 100)</h2><div class="tabela"><table id="historico"></table></div>
+  </section>
+
+  <section id="clientes" hidden>
+    <h2>Clientes cadastrados</h2><div class="tabela"><table id="tClientes"></table></div>
+  </section>
+
+  <section id="avaliacoes" hidden>
+    <h2>Avaliações dos produtos</h2>
+    <p>Só clientes que compraram e tiveram o pedido confirmado conseguem avaliar. Oculte uma avaliação indevida: ela some da vitrine e da nota média, e você pode mostrar de novo quando quiser.</p>
+    <div id="listaAvaliacoes"></div>
+  </section>
+
+  <section id="loja" hidden>
+    <h2>Dados do site de visita</h2>
+    <form id="fLoja" class="card">
+      <label>Nome da loja<input name="nome" required></label>
+      <label>WhatsApp com país e DDD (ex.: 5511999999999)<input name="whatsapp" inputmode="numeric"></label>
+      <label>Endereço<input name="endereco"></label>
+      <label>Descrição<textarea name="descricao"></textarea></label>
+      <label>Links de vídeos do YouTube (um por linha)<textarea name="videos"></textarea></label>
+      <label>Links das fotos (um por linha)<textarea name="fotos"></textarea></label>
+      <label>Enviar nova foto da loja<input name="novaFoto" type="file" accept="image/*"></label>
+      <button>Salvar</button>
+    </form>
+    <h2>Opiniões de clientes</h2>
+    <form id="fOpiniao" class="card">
+      <label>Nome do cliente<input name="autor" required></label>
+      <label>Opinião<textarea name="texto" required></textarea></label>
+      <label>Nota<select name="nota"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+      <button>Adicionar</button>
+    </form>
+    <div id="listaOpinioes"></div>
+  </section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script><script src="util.js"></script><script src="app.js"></script>
+</body></html>
