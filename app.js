@@ -10,7 +10,16 @@ async function iniciar() {
   const {data: {session}} = await banco.auth.getSession();
   $('#login').hidden = !!session; $('#painel').hidden = true;
   if (!session) return;
-  loja = await pedir(banco.from('lojas').select('*').eq('dono_id', session.user.id).single());
+  const lojas = await pedir(banco.from('lojas').select('*').eq('dono_id', session.user.id));
+  if (lojas.length !== 1) {
+    const quem = `${session.user.email} (id ${session.user.id})`;
+    await banco.auth.signOut();
+    $('#login').hidden = false;
+    throw new Error(lojas.length === 0
+      ? `O usuário ${quem} não está ligado a nenhuma loja. Confira o dono_id da loja no Supabase.`
+      : `O usuário ${quem} é dono de ${lojas.length} lojas. O gerenciador espera uma só por usuário.`);
+  }
+  loja = lojas[0];
   $('#painel').hidden = false;
   $('#titulo').textContent = loja.nome;
   const f = $('#fLoja').elements;
